@@ -39,6 +39,7 @@
   <aside id="panel" class="panel box"></aside>
 
   <footer class="player">
+    <canvas id="dots" class="dots" aria-hidden="true"></canvas>
     <div class="np">
       <div class="np-cover" id="npCover"></div>
       <div class="np-text">
@@ -46,20 +47,20 @@
         <div class="np-artist" id="npArtist">Dubbeltik op een nummer om te starten</div>
       </div>
     </div>
-    <div class="ctrl">
-      <div class="ctrl-btns">
-        <button id="autoBtn" class="tgl" title="Automatisch doorspelen naar volgend nummer" data-icon="autonext"></button>
-        <button id="prevBtn" title="Vorige / opnieuw" data-icon="prev"></button>
-        <button id="playBtn" class="pp" title="Afspelen / pauze" data-icon="play"></button>
-        <button id="nextBtn" title="Volgende" data-icon="next"></button>
-        <button id="repeatBtn" class="tgl" title="Nummer herhalen" data-icon="repeat"></button>
-        <button id="lyrBtn" class="tgl" title="Songtekst (meezingscherm)" data-icon="mic"></button>
-      </div>
-      <div class="seek">
-        <span id="tCur">0:00</span>
-        <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Positie">
-        <span id="tDur">0:00</span>
-      </div>
+    <div class="transport">
+      <button id="prevBtn" title="Vorige / opnieuw" data-icon="prev"></button>
+      <button id="playBtn" class="pp" title="Afspelen / pauze" data-icon="play"></button>
+      <button id="nextBtn" title="Volgende" data-icon="next"></button>
+    </div>
+    <div class="seek">
+      <span id="tCur">0:00</span>
+      <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Positie">
+      <span id="tDur">0:00</span>
+    </div>
+    <div class="toggles">
+      <button id="lyrBtn" class="tgl" title="Songtekst (meezingscherm)" data-icon="mic"></button>
+      <button id="autoBtn" class="tgl" title="Automatisch doorspelen naar volgend nummer" data-icon="autonext"></button>
+      <button id="repeatBtn" class="tgl" title="Nummer herhalen" data-icon="repeat"></button>
     </div>
     <div class="vol"><span data-icon="volume"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>
   </footer>

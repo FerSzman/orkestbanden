@@ -212,7 +212,7 @@ dialog textarea{resize:vertical}
 .spacer{flex:1}
 
 /* ---------- Toast ---------- */
-.toast{position:fixed;left:50%;bottom:120px;transform:translate(-50%,20px);background:#2e77d0;color:#fff;font-weight:600;padding:12px 22px;border-radius:8px;
+.toast{position:fixed;left:50%;bottom:132px;transform:translate(-50%,20px);background:#2e77d0;color:#fff;font-weight:600;padding:12px 22px;border-radius:8px;
   opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 body.dragging .main{outline:3px dashed var(--green);outline-offset:-10px}
@@ -220,7 +220,7 @@ body.dragging .main{outline:3px dashed var(--green);outline-offset:-10px}
 /* ---------- Tablet staand / kleiner ---------- */
 @media (max-width:1100px){
   body.panel-open .app{grid-template-columns:var(--sbw) 1fr!important}
-  .panel{position:fixed;top:8px;right:8px;bottom:112px;width:min(420px,92vw);z-index:20;box-shadow:-12px 0 40px rgba(0,0,0,.6);background:#181818}
+  .panel{position:fixed;top:8px;right:8px;bottom:124px;width:min(420px,92vw);z-index:20;box-shadow:-12px 0 40px rgba(0,0,0,.6);background:#181818}
   .player{grid-template-columns:minmax(150px,220px) 1fr}
   .vol{display:none}
   .sort{margin-left:0}
@@ -361,7 +361,7 @@ button:disabled{cursor:default}
 }
 
 /* ================= Fase 2: meezingscherm & songtekst-editor ================= */
-.lyr{position:fixed;left:8px;right:8px;top:8px;bottom:112px;z-index:30;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;
+.lyr{position:fixed;left:8px;right:8px;top:8px;bottom:124px;z-index:30;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,hsl(var(--h,140) 42% 32%),hsl(var(--h,140) 40% 24%))}
 .lyr[hidden]{display:none}
 .lyr-top{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap;background:rgba(0,0,0,.18)}
@@ -469,4 +469,43 @@ body.sb-mini .lib-foot{padding:12px 0 0;align-items:center}
   .ctrl{flex-direction:column;gap:6px}
   .ctrl .seek{order:2;width:100%}
   .ctrl .ctrl-btns{order:1}
+}
+
+/* ================= Speler in nieuwe stijl (puntjes-achtergrond) ================= */
+.player{position:relative;overflow:hidden;display:flex!important;align-items:center;gap:28px;height:108px!important;
+  padding:0 24px 0 10px!important;background:#0c0c11;border-radius:8px}
+.player>*:not(.dots){position:relative;z-index:1}
+.dots{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.player .np{flex:0 1 320px;min-width:0;gap:16px;display:flex!important}
+.player .np-cover .cover{width:88px;height:88px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.08)}
+.player .np-title{font-family:"Roboto Condensed","Arial Narrow",sans-serif-condensed,"Segoe UI",sans-serif;font-stretch:condensed;font-weight:700;font-size:21px;letter-spacing:-.2px;color:#fff}
+.player .np-artist{font-size:15px;color:#9b9ba6;margin-top:4px}
+.transport{display:flex;align-items:center;gap:20px;flex:none}
+.transport button{color:#fff;width:46px;height:46px;display:grid;place-items:center;border-radius:50%}
+.transport button svg{width:30px;height:30px}
+.transport button:active{transform:scale(.94)}
+.transport .pp{width:62px;height:62px;background:#fff;color:#000;box-shadow:0 4px 16px rgba(0,0,0,.55)}
+.transport .pp svg{width:28px;height:28px}
+.player .seek{flex:1;min-width:140px;display:flex;align-items:center;gap:16px;font-size:15px;font-weight:700;color:#d6d6de;font-variant-numeric:tabular-nums}
+.player .seek span{min-width:42px;text-align:center}
+.player .seek input{height:4px;background:linear-gradient(to right,var(--fill,#fff) 0 var(--p,0%),#3b3b46 var(--p,0%) 100%)}
+.player .seek input::-webkit-slider-thumb{width:14px;height:14px}
+.toggles{display:flex;align-items:center;gap:14px;flex:none}
+.toggles button{color:#d6d6de;width:46px;height:46px;display:grid;place-items:center;position:relative}
+.toggles button svg{width:26px;height:26px}
+.toggles button:hover{color:#fff}
+.player .vol{flex:none;display:flex;align-items:center;gap:12px;color:#d6d6de}
+.player .vol svg{width:26px;height:26px}
+.player .vol input{width:120px;height:4px;background:linear-gradient(to right,#fff 0 var(--p,0%),#3b3b46 var(--p,0%) 100%)}
+.player .vol input::-webkit-slider-thumb{width:16px;height:16px}
+@media (max-width:1100px){
+  .player{gap:18px}
+  .player .np{flex-basis:230px}
+  .player .np-cover .cover{width:72px;height:72px}
+  .toggles{gap:4px}
+  .player .vol{display:none}
+}
+@media (max-width:760px){
+  .player .seek span{display:none}
+  .player .np-cover{display:none}
 }
