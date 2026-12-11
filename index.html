@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>/* Weergavegrootte op touchscreens: hele app kleiner of groter schalen (vóór het tekenen) */
 (function(){var t=matchMedia('(pointer:coarse)').matches,v=localStorage.getItem('uiScale')||(t?'0.8':'1');
-if(t&&v!=='1')document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width,initial-scale='+v+',minimum-scale='+v+',maximum-scale='+v+',user-scalable=no,viewport-fit=cover');})();</script>
+if(t&&v!=='1')document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width,initial-scale='+v+',minimum-scale='+v+',maximum-scale='+v+',user-scalable=no,viewport-fit=cover');else if(v!=='1')document.documentElement.style.zoom=v;})();</script>
 <meta name="theme-color" content="#0b0a10">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Performix</title>
