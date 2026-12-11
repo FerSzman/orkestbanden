@@ -676,6 +676,7 @@ if ('mediaSession' in navigator) {
 const be32 = (u, p) => ((u[p] << 24) | (u[p + 1] << 16) | (u[p + 2] << 8) | u[p + 3]) >>> 0;
 const syncsafe = (u, p) => (u[p] << 21) | (u[p + 1] << 14) | (u[p + 2] << 7) | u[p + 3];
 const ascii = (u, a, b) => String.fromCharCode(...u.subarray(a, b));
+const deUnsync = u => { const o = new Uint8Array(u.length); let j = 0; for (let i = 0; i < u.length; i++) { o[j++] = u[i]; if (u[i] === 0xFF && u[i + 1] === 0x00) i++; } return o.subarray(0, j); };
 const imgMime = m => { m = (m || '').toLowerCase(); if (m.includes('/')) return m; return m.includes('png') ? 'image/png' : 'image/jpeg'; };
 
 async function embeddedCover(file) {
@@ -690,7 +691,8 @@ async function embeddedCover(file) {
 async function id3Cover(file) { // MP3 (ID3v2.2 / 2.3 / 2.4)
   const h = new Uint8Array(await file.slice(0, 10).arrayBuffer());
   const ver = h[3], flags = h[5], size = syncsafe(h, 6);
-  const buf = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
+  let buf = new Uint8Array(await file.slice(10, 10 + size).arrayBuffer());
+  if (flags & 0x80 && ver < 4) buf = deUnsync(buf);
   let p = 0;
   if (flags & 0x40 && ver > 2) p += ver === 4 ? syncsafe(buf, 0) : be32(buf, 0) + 4;
   const v2 = ver === 2, hl = v2 ? 6 : 10;
@@ -698,9 +700,11 @@ async function id3Cover(file) { // MP3 (ID3v2.2 / 2.3 / 2.4)
     const id = ascii(buf, p, p + (v2 ? 3 : 4));
     if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
     const fsz = v2 ? (buf[p + 3] << 16) | (buf[p + 4] << 8) | buf[p + 5] : ver === 4 ? syncsafe(buf, p + 4) : be32(buf, p + 4);
-    const d = buf.subarray(p + hl, p + hl + fsz);
+    let d = buf.subarray(p + hl, p + hl + fsz);
+    const fflags = v2 ? 0 : buf[p + 9];
     p += hl + fsz;
     if (id !== 'APIC' && id !== 'PIC') continue;
+    if (ver === 4) { if (fflags & 0x01) d = d.subarray(4); if ((fflags & 0x02) || (flags & 0x80)) d = deUnsync(d); }
     const enc = d[0]; let i = 1, mime;
     if (v2) { mime = ascii(d, 1, 4); i = 4; }
     else { mime = ''; while (i < d.length && d[i] !== 0) mime += String.fromCharCode(d[i++]); i++; }
@@ -768,14 +772,35 @@ function coverSearchTerm(s) {
     .replace(/\b(karaoke|instrumental|instrumentaal|backing ?track|playback|orkestband|minus ?one|met koor|zonder koor|zonder zang|versie|version|remastered|demo)\b/gi, ' ')
     .replace(/[_\-–]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
+const normTxt = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function scoreHit(h, s) {
+  const t = normTxt(coverSearchTerm({ title: s.title })), a = normTxt(s.artist);
+  const ht = normTxt(h.trackName), ha = normTxt(h.artistName);
+  const sim = (x, y) => !x || !y ? 0 : x === y ? 3 : (x.includes(y) || y.includes(x)) ? 2 : 0;
+  let sc = Math.max(sim(ht, t) + sim(ha, a), sim(ht, a) + sim(ha, t)); // ook als artiest en titel omgedraaid staan
+  if (!a && ha && t.includes(ha.split(' ').pop())) sc += 2;            // artiest staat in de titel
+  if (/\b(live|karaoke|instrumental|remix|medley)\b/i.test(h.trackName + ' ' + (h.collectionName || ''))) sc -= 1;
+  return sc;
+}
+async function itunesSearch(term) {
+  const url = `https://itunes.apple.com/search?media=music&entity=song&limit=10&country=NL&term=${encodeURIComponent(term)}`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await fetch(url);
+    if (r.ok) return (await r.json()).results || [];
+    if (r.status !== 403 && r.status !== 429) return [];
+    await new Promise(res => setTimeout(res, 3000 * (attempt + 1))); // te veel verzoeken achter elkaar: even wachten
+  }
+  return [];
+}
 async function onlineCover(s) {
   const term = coverSearchTerm(s);
   if (!term || !navigator.onLine) return '';
-  const r = await fetch(`https://itunes.apple.com/search?media=music&entity=song&limit=1&country=NL&term=${encodeURIComponent(term)}`);
-  if (!r.ok) return '';
-  const art = (await r.json()).results?.[0]?.artworkUrl100;
-  if (!art) return '';
-  const url = art.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+  const hits = (await itunesSearch(term)).filter(h => h.artworkUrl100);
+  if (!hits.length) return '';
+  let best = hits[0], bestSc = -99;
+  hits.forEach(h => { const sc = scoreHit(h, s); if (sc > bestSc) { bestSc = sc; best = h; } });
+  const url = best.artworkUrl100.replace(/\/\d+x\d+bb\./, '/600x600bb.');
   try { const ir = await fetch(url); if (ir.ok) return await resizeImage(await ir.blob()); } catch { }
   return url;
 }
@@ -783,6 +808,21 @@ async function autoCover(s, file) {
   const emb = file && await embeddedCover(file);
   if (emb) { try { return await resizeImage(emb); } catch { } }
   try { return await onlineCover(s); } catch (err) { console.warn('Online hoes zoeken mislukt', err); return ''; }
+}
+let autoCoverRunning = false;
+async function autoFillCovers() {
+  if (autoCoverRunning || !navigator.onLine) return;
+  autoCoverRunning = true;
+  try {
+    for (const s of state.songs.filter(x => !x.cover && !x.coverTried)) {
+      if (!byId(s.id) || s.cover) continue;
+      const c = await autoCover(s, await getAudio(s.id));
+      s.coverTried = true; if (c) s.cover = c;
+      await saveSong(s);
+      if (c) { render(); renderPanel(); if (s.id === state.currentId) updatePlayer(); }
+      await new Promise(r => setTimeout(r, 1200));
+    }
+  } catch (err) { console.warn(err); } finally { autoCoverRunning = false; }
 }
 async function findMissingCovers() {
   const stEl = $('#coverStatus'), list = state.songs.filter(s => !s.cover);
@@ -969,6 +1009,7 @@ async function importFiles(files) {
       });
       toast(`Toevoegen ${i + 1} van ${list.length}: hoes zoeken…`, true);
       song.cover = await autoCover(song, f);
+      song.coverTried = true;
       const t = db.transaction(['songs', 'audio'], 'readwrite');
       t.objectStore('audio').put(f, song.id);
       t.objectStore('songs').put(song);
@@ -1133,6 +1174,7 @@ dlg.addEventListener('close', async () => {
   closePreview();
   if (dlg.returnValue !== 'save' || !editing) { editing = null; return; }
   const s = editing; editing = null;
+  const nameChanged = s.title !== (F.title.value.trim() || s.title) || s.artist !== F.artist.value.trim();
   s.title = F.title.value.trim() || s.title;
   s.artist = F.artist.value.trim(); s.key = F.key.value.trim();
   s.tempo = F.tempo.value.replace(/[^\d.,]/g, '').trim(); s.notes = F.notes.value.trim();
@@ -1141,6 +1183,7 @@ dlg.addEventListener('close', async () => {
   await saveSong(s);
   if (s.id === state.currentId) { applySpeed(s); setMediaSession(s); updatePlayer(); }
   render(); renderPanel(); toast('Opgeslagen');
+  if (!s.cover && nameChanged) onlineCover(s).then(async c => { if (c && !s.cover) { s.cover = c; await saveSong(s); render(); renderPanel(); toast('Hoes gevonden'); } }).catch(() => { });
   if (pitchChanged) {
     if (!s.pitch) dropPitched(s.id).catch(() => { });
     if (s.id === state.currentId) await reloadCurrent();
@@ -1705,6 +1748,8 @@ document.addEventListener('keydown', e => {
     console.error(err); toast('Opslag is niet beschikbaar in deze browser');
   }
   render(); updatePlayer(); updateStorage();
+  setTimeout(autoFillCovers, 2500);
+  window.addEventListener('online', () => autoFillCovers());
   (function tick() { checkTrimEnd(); syncLyrics(); edTick(); requestAnimationFrame(tick); })();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 })();
