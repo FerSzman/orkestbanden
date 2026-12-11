@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Orkestbanden</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="box">
+      <div class="brand"><span class="logo" data-icon="note"></span><span class="lbl">Orkestbanden</span></div>
+      <nav class="nav">
+        <button data-nav="home" class="active"><span data-icon="home"></span><span class="lbl">Home</span></button>
+        <button data-nav="search"><span data-icon="search"></span><span class="lbl">Zoeken</span></button>
+        <button data-nav="settings"><span data-icon="settings"></span><span class="lbl">Instellingen</span></button>
+      </nav>
+    </div>
+    <div class="box grow lib">
+      <div class="lib-head">
+        <span data-icon="library" class="lib-ico"></span><span class="lbl">Setlists</span>
+        <button id="newSetlistBtn" title="Nieuwe setlist" aria-label="Nieuwe setlist" data-icon="plus"></button>
+      </div>
+      <div id="setlists" class="setlists"></div>
+      <div class="lib-foot">
+        <button id="addBtn" class="add"><span data-icon="plus"></span><span class="lbl">Nummers toevoegen</span></button>
+        <div id="storage" class="lbl storage"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="main box"></main>
+  <aside id="panel" class="panel box"></aside>
+
+  <footer class="player">
+    <div class="np">
+      <div class="np-cover" id="npCover"></div>
+      <div class="np-text">
+        <div class="np-title" id="npTitle">Niets aan het spelen</div>
+        <div class="np-artist" id="npArtist">Dubbeltik op een nummer om te starten</div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-btns">
+        <button id="autoBtn" class="tgl" title="Automatisch doorspelen naar volgend nummer" data-icon="autonext"></button>
+        <button id="prevBtn" title="Vorige / opnieuw" data-icon="prev"></button>
+        <button id="playBtn" class="pp" title="Afspelen / pauze" data-icon="play"></button>
+        <button id="nextBtn" title="Volgende" data-icon="next"></button>
+        <button id="repeatBtn" class="tgl" title="Nummer herhalen" data-icon="repeat"></button>
+        <button id="lyrBtn" class="tgl" title="Songtekst (meezingscherm)" data-icon="mic"></button>
+      </div>
+      <div class="seek">
+        <span id="tCur">0:00</span>
+        <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Positie">
+        <span id="tDur">0:00</span>
+      </div>
+    </div>
+    <div class="vol"><span data-icon="volume"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>
+  </footer>
+</div>
+
+<!-- Meezingscherm -->
+<section id="lyrView" class="lyr" hidden>
+  <header class="lyr-top">
+    <div class="lyr-song"><b id="lyrTitle"></b><span id="lyrArtist"></span></div>
+    <div class="seg" id="lyrModeSeg">
+      <button class="seg-btn" data-lmode="autocue">Autocue</button>
+      <button class="seg-btn" data-lmode="multi">2 regels</button>
+      <button class="seg-btn" data-lmode="single">1 regel</button>
+    </div>
+    <button class="chip" id="lyrChBtn">Akkoorden</button>
+    <button class="icon-btn txt" id="lyrSmaller" aria-label="Kleiner">A−</button>
+    <button class="icon-btn txt" id="lyrBigger" aria-label="Groter">A+</button>
+    <button class="icon-btn" id="lyrEditBtn" data-icon="edit" title="Songtekst bewerken" aria-label="Songtekst bewerken"></button>
+    <button class="icon-btn" id="lyrClose" data-icon="close" title="Sluiten" aria-label="Sluiten"></button>
+  </header>
+  <div id="lyrBody" class="lyr-body"></div>
+</section>
+
+<!-- Songtekst-editor -->
+<dialog id="lyrDlg" class="lyr-dlg">
+  <div class="dlg-head">
+    <div class="ed-title"><h2>Songtekst</h2><span class="muted" id="edSong"></span></div>
+    <div class="seg tabs">
+      <button type="button" class="seg-btn" data-edmode="timed">Getimed</button>
+      <button type="button" class="seg-btn" data-edmode="plain">Vrije tekst</button>
+    </div>
+    <div class="ed-tools">
+      <button type="button" class="chip" id="edUndo">↶ Ongedaan maken</button>
+      <button type="button" class="chip" data-edimport>Importeren</button>
+      <button type="button" class="chip" id="edExport">Exporteren</button>
+      <button type="button" class="chip" id="edClear">Wissen</button>
+      <button type="button" class="btn-green" id="edDone">Klaar</button>
+    </div>
+  </div>
+  <div id="edBody" class="ed-body"></div>
+  <div id="edFoot" class="ed-foot" hidden>
+    <button type="button" class="pp-sm" id="edPlay" aria-label="Afspelen/pauze"></button>
+    <button type="button" class="chip" id="edBack">−3 s</button>
+    <span id="edTime" class="tnum">0:00.0</span>
+    <input type="range" id="edSeek" min="0" max="0" step="0.05" value="0" aria-label="Positie">
+    <button type="button" class="tap-btn" id="edTap">TIK</button>
+  </div>
+  <input type="file" id="lyrFile" accept=".lrc,.txt,text/plain" hidden>
+</dialog>
+
+<input type="file" id="fileInput"accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple hidden>
+<input type="file" id="backupInput" accept=".zip,application/zip" hidden>
+
+<!-- Nummer bewerken -->
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <div class="dlg-head">
+      <h2>Nummer bewerken</h2>
+      <div class="seg tabs">
+        <button type="button" class="seg-btn active" data-tab="info">Info</button>
+        <button type="button" class="seg-btn" data-tab="play">Afspelen</button>
+        <button type="button" class="seg-btn" data-tab="trim">Inkorten</button>
+      </div>
+    </div>
+
+    <div class="tab-pane" data-pane="info">
+      <div class="edit-grid">
+        <div class="cover-col">
+          <label class="cover-pick">
+            <div id="editCover"></div>
+            <input type="file" id="coverInput" accept="image/*" hidden>
+            <span>Eigen afbeelding kiezen</span>
+          </label>
+          <button type="button" class="chip" id="findCover">Hoes zoeken</button>
+        </div>
+        <div class="fields">
+          <label>Titel<input name="title" required autocomplete="off"></label>
+          <label>Artiest / origineel<input name="artist" autocomplete="off"></label>
+          <div class="two">
+            <label>Toonsoort<input name="key" placeholder="bijv. G mineur" autocomplete="off"></label>
+            <label>Tempo (bpm)<input name="tempo" inputmode="numeric" autocomplete="off"></label>
+          </div>
+        </div>
+      </div>
+      <label>Notities<textarea name="notes" rows="3" placeholder="Intro 4 maten, modulatie na 2e refrein…"></textarea></label>
+      <div class="field-lbl">Kleurlabel</div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="tab-pane" data-pane="play" hidden>
+      <div class="field-lbl">Toonsoort verschuiven</div>
+      <div class="pitch-row">
+        <button type="button" class="step" id="pitchDown" aria-label="Halve toon lager">−</button>
+        <div class="pitch-val"><b id="pitchVal">0</b><small id="pitchKey">origineel</small></div>
+        <button type="button" class="step" id="pitchUp" aria-label="Halve toon hoger">+</button>
+        <button type="button" class="chip" id="pitchReset">Origineel</button>
+      </div>
+      <p class="muted small">In halve tonen, van −6 tot +6. Het tempo blijft gelijk, en de akkoorden in de songtekst schuiven mee. Het omzetten duurt eenmalig even, daarna staat het nummer klaar.</p>
+      <div class="field-lbl">Als dit nummer afgelopen is</div>
+      <div class="seg wrap" id="endSeg"></div>
+      <label class="slider-lbl">Pauze vóór het volgende nummer <b id="delayVal">0 s</b>
+        <input type="range" id="delayIn" min="0" max="15" step="1" value="0"></label>
+      <label class="slider-lbl">Snelheid <b id="speedVal">100%</b>
+        <input type="range" id="speedIn" min="50" max="150" step="1" value="100"></label>
+      <p class="muted small">De toonhoogte blijft gelijk als je de snelheid aanpast. Handig om te oefenen.</p>
+    </div>
+
+    <div class="tab-pane" data-pane="trim" hidden>
+      <p class="muted small">Knip een intro of outro weg. Het originele bestand blijft onaangetast.</p>
+      <div class="trim-player">
+        <button type="button" class="pp-sm" id="pvPlay" aria-label="Voorbeluisteren"></button>
+        <span id="pvCur" class="tnum">0:00.0</span>
+        <div class="pv-wrap"><div id="trimSel"></div><input type="range" id="pvSeek" min="0" max="0" step="0.05" value="0" aria-label="Positie"></div>
+        <span id="pvDur" class="tnum">0:00</span>
+      </div>
+      <div class="trim-btns">
+        <button type="button" class="chip" id="setStart">⇤ Start hier</button>
+        <button type="button" class="chip" id="setEnd">Einde hier ⇥</button>
+        <button type="button" class="chip" id="hearStart">Beluister begin</button>
+        <button type="button" class="chip" id="hearEnd">Beluister einde</button>
+        <button type="button" class="chip" id="clearTrim">Wissen</button>
+      </div>
+      <p id="trimInfo" class="tnum"></p>
+    </div>
+
+    <div class="dlg-actions">
+      <button type="button" id="deleteInDlg" class="btn-ghost danger">Verwijderen</button>
+      <button type="button" id="removeCover" class="btn-ghost">Hoes wissen</button>
+      <span class="spacer"></span>
+      <button value="cancel" class="btn-ghost" formnovalidate>Annuleren</button>
+      <button value="save" class="btn-green">Opslaan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Nummers kiezen voor setlist -->
+<dialog id="pickDlg">
+  <div class="dlg-head"><h2 id="pickTitle">Nummers toevoegen</h2></div>
+  <div class="searchbox"><span data-icon="search"></span><input id="pickQ" type="search" placeholder="Zoek op titel of artiest…" autocomplete="off"></div>
+  <div id="pickList" class="pick-list"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn-ghost" id="pickAll">Alles selecteren</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn-ghost" id="pickCancel">Annuleren</button>
+    <button type="button" class="btn-green" id="pickOk">Toevoegen</button>
+  </div>
+</dialog>
+
+<!-- Nummer aan setlist toevoegen -->
+<dialog id="slDlg">
+  <div class="dlg-head"><h2>Toevoegen aan setlist</h2><button type="button" class="icon-btn" data-close data-icon="close" aria-label="Sluiten"></button></div>
+  <div id="slList" class="pick-list"></div>
+</dialog>
+
+<!-- Instellingen -->
+<dialog id="setDlg">
+  <div class="dlg-head"><h2>Instellingen</h2><button type="button" class="icon-btn" data-close data-icon="close" aria-label="Sluiten"></button></div>
+  <h3 class="set-h">Afspelen</h3>
+  <div class="set-row">
+    <div><b>Als een nummer afgelopen is</b><small>Standaard voor alle nummers. Per nummer kun je dit aanpassen bij Bewerken → Afspelen.</small></div>
+    <div class="seg" id="endDefSeg">
+      <button type="button" class="seg-btn" data-endd="stop">Stoppen</button>
+      <button type="button" class="seg-btn" data-endd="next">Volgende</button>
+    </div>
+  </div>
+  <h3 class="set-h">Songtekst</h3>
+  <div class="set-row">
+    <div><b>Meezingscherm automatisch openen</b><small>Opent de songtekst zodra je een nummer met tekst afspeelt.</small></div>
+    <div class="seg" id="lyrAutoSeg">
+      <button type="button" class="seg-btn" data-lauto="1">Aan</button>
+      <button type="button" class="seg-btn" data-lauto="0">Uit</button>
+    </div>
+  </div>
+  <div class="set-row">
+    <div><b>Vrije tekst automatisch meescrollen</b><small>Tekst zonder tijden scrolt rustig mee met het nummer.</small></div>
+    <div class="seg" id="lyrScrollSeg">
+      <button type="button" class="seg-btn" data-lscroll="1">Aan</button>
+      <button type="button" class="seg-btn" data-lscroll="0">Uit</button>
+    </div>
+  </div>
+  <h3 class="set-h">Albumhoesjes</h3>
+  <p class="muted small">Bij het toevoegen haalt de app de hoes uit het muziekbestand zelf. Zit die er niet in, dan zoekt hij online op artiest en titel. Hiermee zoek je alsnog hoesjes voor nummers die er nog geen hebben.</p>
+  <div class="set-btns"><button type="button" class="btn-outline" id="coverBtn">Ontbrekende hoesjes zoeken</button></div>
+  <p id="coverStatus" class="muted small"></p>
+  <h3 class="set-h">Backup</h3>
+  <p class="muted small">Je muziek staat alleen op deze tablet. Maak regelmatig een backup en bewaar die op een veilige plek, zoals Google Drive of een computer. Met een backup zet je alles ook over naar een nieuwe tablet.</p>
+  <div class="set-btns">
+    <button type="button" class="btn-green with-ico" id="exportBtn"><span data-icon="download"></span>Backup maken</button>
+    <button type="button" class="btn-outline" id="importBtn"><span data-icon="upload"></span>Backup terugzetten</button>
+  </div>
+  <p id="backupStatus" class="muted small"></p>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
