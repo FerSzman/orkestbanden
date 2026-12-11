@@ -24,6 +24,8 @@ const P = {
   edit: 'M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z',
   trash: 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',
   left: 'M15.4 5 8.4 12l7 7 1.4-1.4L11.2 12l5.6-5.6z',
+  sbclose: 'M4 4h16v16H4zm2 2v12h4V6zm12 3.4L16.6 8l-4 4 4 4 1.4-1.4L15.4 12z',
+  sbopen: 'M4 4h16v16H4zm2 2v12h4V6zm6.6 3.4L14 8l4 4-4 4-1.4-1.4L15.2 12z',
   right: 'M8.6 5 7.2 6.4 12.8 12l-5.6 5.6L8.6 19l7-7z',
   listadd: 'M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-2v-3h2v3h3v2h-3v3h-2v-3h-3v-2z',
   download: 'M11 4h2v8.2l3.6-3.6L18 10l-6 6-6-6 1.4-1.4L11 12.2zM5 18h14v2H5z',
@@ -1737,7 +1739,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('dialog[open]')) { if (lvOpen) closeLyrics(); else if (state.selectedId) closeInfo(); }
 });
 
+/* Zijbalk in-/uitklappen (wordt onthouden) */
+function setSidebar(mini) {
+  document.body.classList.toggle('sb-mini', mini);
+  localStorage.setItem('sbMini', mini ? '1' : '0');
+  $('#sbToggle').innerHTML = ico(mini ? 'sbopen' : 'sbclose');
+  $('#sbToggle').title = mini ? 'Menu uitklappen' : 'Menu inklappen';
+}
+$('#sbToggle').onclick = () => setSidebar(!document.body.classList.contains('sb-mini'));
+
 (async function init() {
+  setSidebar(localStorage.getItem('sbMini') != null ? localStorage.getItem('sbMini') === '1' : innerWidth < 1100);
   $$('[data-icon]').forEach(el => { el.innerHTML = ico(el.dataset.icon); });
   vol.value = localStorage.getItem('vol') ?? 1; audio.volume = +vol.value; setFill(vol); setFill(seek);
   try {
