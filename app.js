@@ -990,10 +990,21 @@ const pitchLabel = p => p ? `${p > 0 ? '+' : '−'}${Math.abs(p)} halve ${Math.a
 /* ---------------- Importeren ---------------- */
 const MIME = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac' };
 const mimeFor = name => MIME[(name.split('.').pop() || '').toLowerCase()] || 'audio/mpeg';
+const GENERIC_PART = /^(orkestband(en)?|orkest|karaoke|playback|play-back|instrumental|instrumentaal|backing ?track|minus ?one|mp3|track)$/i;
+/* Eerder verkeerd ingelezen: artiest "Orkestband" en titel "Artiest - Titel" → rechtzetten */
+async function fixGenericArtists() {
+  for (const s of state.songs) {
+    if (!GENERIC_PART.test((s.artist || '').trim())) continue;
+    const p = parseName(s.title + '.x');
+    if (!p.artist) continue;
+    s.artist = p.artist; s.title = p.title; await saveSong(s);
+  }
+}
 function parseName(name) {
   let base = name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
   base = base.replace(/^\d{1,3}\s*[-.)]\s*/, '');
-  const parts = base.split(' - ');
+  const parts = base.split(/\s+[-–—]\s+/).filter(p => p.trim() && !GENERIC_PART.test(p.trim()));
+  if (parts.length === 1) return { artist: '', title: parts[0].trim() };
   if (parts.length >= 2) return { artist: parts[0].trim(), title: parts.slice(1).join(' - ').trim() };
   return { artist: '', title: base };
 }
@@ -1826,6 +1837,7 @@ $('#sbToggle').onclick = () => setSidebar(!document.body.classList.contains('sb-
     console.error(err); toast('Opslag is niet beschikbaar in deze browser');
   }
   render(); updatePlayer(); updateStorage();
+  if (state.songs.some(s => GENERIC_PART.test((s.artist || "").trim()))) { await fixGenericArtists().catch(() => { }); render(); updatePlayer(); }
   setTimeout(autoFillCovers, 2500);
   window.addEventListener('online', () => autoFillCovers());
   (function tick() { checkTrimEnd(); syncLyrics(); edTick(); requestAnimationFrame(tick); })();
