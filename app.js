@@ -1743,7 +1743,7 @@ document.addEventListener('keydown', e => {
 function setSidebar(mini) {
   document.body.classList.toggle('sb-mini', mini);
   localStorage.setItem('sbMini', mini ? '1' : '0');
-  $('#sbToggle').innerHTML = ico(mini ? 'sbopen' : 'sbclose');
+  $('#sbToggle').innerHTML = ico(mini ? 'right' : 'left');
   $('#sbToggle').title = mini ? 'Menu uitklappen' : 'Menu inklappen';
 }
 $('#sbToggle').onclick = () => setSidebar(!document.body.classList.contains('sb-mini'));

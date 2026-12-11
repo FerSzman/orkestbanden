@@ -247,7 +247,7 @@ body.dragging .main{outline:3px dashed var(--green);outline-offset:-10px}
 
 /* Sidebar: setlists */
 .lib{display:flex;flex-direction:column;min-height:0;padding:8px 8px 14px}
-.lib-head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 4px;color:var(--sub);font-weight:700;font-size:16px}
+.lib-head{display:flex;align-items:center;gap:14px;padding:10px 12px;color:var(--sub);font-weight:700;font-size:16px}
 .lib-head .lbl{flex:1}
 .lib-head svg{width:26px;height:26px}
 .lib-head button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
@@ -449,14 +449,19 @@ dialog .ed-txt{flex:1;min-width:0;padding:10px 12px}
 .pitch-val small{color:var(--sub);font-size:13px}
 
 /* Inklapbare zijbalk: knop in de kop 'Setlists' */
-.lib-head .sb-toggle{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--sub);flex:none}
-.lib-head .sb-toggle:hover{background:rgba(255,255,255,.1);color:#fff}
+.sidebar{position:relative}
+.sb-toggle{position:absolute;right:-22px;top:50%;transform:translateY(-50%);z-index:25;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;background:#2a2a2a;color:#fff;border:1px solid #444;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.sb-toggle:hover{background:#3a3a3a}
+.sb-toggle:active{background:var(--green);color:#000}
+.sb-toggle svg{width:26px;height:26px}
 body.sb-mini .sidebar .lbl{display:none}
 body.sb-mini .brand{justify-content:center;padding:20px 0 6px}
 body.sb-mini .nav button{justify-content:center}
 body.sb-mini .add{width:56px;height:56px;padding:0;margin:0 auto}
 body.sb-mini .lib{padding:8px 4px 14px}
-body.sb-mini .lib-head{flex-direction:column;justify-content:center;gap:6px;padding:8px 0}
+body.sb-mini .lib-head{justify-content:center;padding:10px 0}
+body.sb-mini .lib-ico{display:none}
 body.sb-mini .sl-item{justify-content:center;padding:6px 0}
 body.sb-mini .lib-foot{padding:12px 0 0;align-items:center}
 .app{transition:grid-template-columns .2s ease}
