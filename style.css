@@ -509,3 +509,12 @@ body.sb-mini .lib-foot{padding:12px 0 0;align-items:center}
   .player .seek span{display:none}
   .player .np-cover{display:none}
 }
+
+/* Cards zonder hoes: alleen titel en artiest */
+.grid:has(.card.plain){grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card.plain{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:96px;padding:16px 18px}
+.card.plain .card-title{font-size:19px;margin-bottom:6px}
+.card.plain.current{box-shadow:inset 0 0 0 2px var(--green)}
+.card.plain.tagged{box-shadow:inset 5px 0 0 var(--tag)}
+.card.plain.tagged.current{box-shadow:inset 5px 0 0 var(--tag),inset 0 0 0 2px var(--green)}
+.card.plain .order-ctl{position:static;margin-top:12px;opacity:1;transform:none}

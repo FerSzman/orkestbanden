@@ -145,7 +145,22 @@ const tagStyle = s => COLORS[s.color] ? ` style="--tag:${COLORS[s.color][1]}"` :
 /* ---------------- Weergave ---------------- */
 const isPlaying = id => id === state.currentId && !audio.paused;
 const mark = s => (s.id === state.selectedId ? ' selected' : '') + (s.id === state.currentId ? ' current' : '') + (COLORS[s.color] ? ' tagged' : '');
+let cardCovers = localStorage.getItem('cardCovers') !== '0';
+function plainCardHTML(s, idx) {
+  const ordering = idx !== undefined && state.orderMode;
+  return `
+  <div class="card plain${mark(s)}" data-id="${s.id}"${tagStyle(s)}>
+    <div class="card-title">${esc(s.title)}</div>
+    <div class="card-sub">${esc(s.artist || 'Onbekende artiest')}</div>
+    ${ordering ? `<div class="order-ctl">
+      <button data-mv="-1" data-idx="${idx}" aria-label="Eerder">${ico('left')}</button>
+      <button class="rm" data-rm="${idx}" aria-label="Uit setlist halen">${ico('close')}</button>
+      <button data-mv="1" data-idx="${idx}" aria-label="Later">${ico('right')}</button>
+    </div>` : ''}
+  </div>`;
+}
 function cardHTML(s, idx) {
+  if (!cardCovers) return plainCardHTML(s, idx);
   const meta = [s.pitch ? (transposeKey(s.key, s.pitch) || s.key) + ` (${s.pitch > 0 ? '+' : '−'}${Math.abs(s.pitch)})` : s.key, s.tempo ? s.tempo + ' bpm' : '', (s.speed || 1) !== 1 ? Math.round(s.speed * 100) + '% snelheid' : ''].filter(Boolean).join(' · ');
   const inSet = idx !== undefined;
   return `
@@ -1199,12 +1214,14 @@ function refreshSettings() {
   $$('#endDefSeg [data-endd]').forEach(b => b.classList.toggle('active', b.dataset.endd === state.endDefault));
   $$('#lyrAutoSeg [data-lauto]').forEach(b => b.classList.toggle('active', (b.dataset.lauto === '1') === LS.auto));
   $$('#lyrScrollSeg [data-lscroll]').forEach(b => b.classList.toggle('active', (b.dataset.lscroll === '1') === LS.scroll));
+  $$('#cardCoverSeg [data-ccover]').forEach(b => b.classList.toggle('active', (b.dataset.ccover === '1') === cardCovers));
 }
 setDlg.addEventListener('click', e => {
   if (e.target === setDlg || e.target.closest('[data-close]')) return setDlg.close();
   const b = e.target.closest('[data-endd]'); if (b) setEndDefault(b.dataset.endd);
   const la = e.target.closest('[data-lauto]'); if (la) { LS.auto = la.dataset.lauto === '1'; saveLS(); refreshSettings(); }
   const ls = e.target.closest('[data-lscroll]'); if (ls) { LS.scroll = ls.dataset.lscroll === '1'; saveLS(); refreshSettings(); }
+  const cc = e.target.closest('[data-ccover]'); if (cc) { cardCovers = cc.dataset.ccover === '1'; localStorage.setItem('cardCovers', cardCovers ? '1' : '0'); refreshSettings(); render(); }
 });
 $('#exportBtn').onclick = () => exportBackup();
 $('#coverBtn').onclick = async () => { const b = $('#coverBtn'); b.disabled = true; try { await findMissingCovers(); } finally { b.disabled = false; } };
