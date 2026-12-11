@@ -520,3 +520,7 @@ body.sb-mini .lib-foot{padding:12px 0 0;align-items:center}
 .card.plain.tagged{box-shadow:inset 5px 0 0 var(--tag)}
 .card.plain.tagged.current{box-shadow:inset 5px 0 0 var(--tag),inset 0 0 0 1px var(--green)}
 .card.plain .order-ctl{display:flex;justify-content:center;gap:10px;position:static;margin-top:12px;opacity:1;transform:none}
+
+/* Performix-logo in de zijbalk */
+.brand-logo{width:40px;height:40px;flex:none;display:block}
+body.sb-mini .brand-logo{width:44px;height:44px}
