@@ -1214,6 +1214,8 @@ function refreshSettings() {
   $$('#endDefSeg [data-endd]').forEach(b => b.classList.toggle('active', b.dataset.endd === state.endDefault));
   $$('#lyrAutoSeg [data-lauto]').forEach(b => b.classList.toggle('active', (b.dataset.lauto === '1') === LS.auto));
   $$('#lyrScrollSeg [data-lscroll]').forEach(b => b.classList.toggle('active', (b.dataset.lscroll === '1') === LS.scroll));
+  const uis = localStorage.getItem('uiScale') || (matchMedia('(pointer:coarse)').matches ? '0.8' : '1');
+  $$('#uiScaleSeg [data-uiscale]').forEach(b => b.classList.toggle('active', b.dataset.uiscale === uis));
   $$('#cardCoverSeg [data-ccover]').forEach(b => b.classList.toggle('active', (b.dataset.ccover === '1') === cardCovers));
 }
 setDlg.addEventListener('click', e => {
@@ -1221,6 +1223,12 @@ setDlg.addEventListener('click', e => {
   const b = e.target.closest('[data-endd]'); if (b) setEndDefault(b.dataset.endd);
   const la = e.target.closest('[data-lauto]'); if (la) { LS.auto = la.dataset.lauto === '1'; saveLS(); refreshSettings(); }
   const ls = e.target.closest('[data-lscroll]'); if (ls) { LS.scroll = ls.dataset.lscroll === '1'; saveLS(); refreshSettings(); }
+  const us = e.target.closest('[data-uiscale]');
+  if (us) {
+    const v = us.dataset.uiscale; localStorage.setItem('uiScale', v); refreshSettings();
+    if (matchMedia('(pointer:coarse)').matches) document.querySelector('meta[name=viewport]').setAttribute('content', `width=device-width,initial-scale=${v},minimum-scale=${v},maximum-scale=${v},user-scalable=no,viewport-fit=cover`);
+    else document.documentElement.style.zoom = v;
+  }
   const cc = e.target.closest('[data-ccover]'); if (cc) { cardCovers = cc.dataset.ccover === '1'; localStorage.setItem('cardCovers', cardCovers ? '1' : '0'); refreshSettings(); render(); }
 });
 $('#exportBtn').onclick = () => exportBackup();

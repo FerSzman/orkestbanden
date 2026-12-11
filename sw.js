@@ -1,6 +1,6 @@
 ﻿// Service worker: zorgt dat de app ook zonder internet opent.
 // Verhoog CACHE bij elke update zodat de tablet de nieuwe versie ophaalt.
-const CACHE = 'orkestbanden-v21';
+const CACHE = 'orkestbanden-v22';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo.svg'];
 
 self.addEventListener('install', e => {

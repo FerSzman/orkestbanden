@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>/* Weergavegrootte op touchscreens: hele app kleiner of groter schalen (vóór het tekenen) */
+(function(){var t=matchMedia('(pointer:coarse)').matches,v=localStorage.getItem('uiScale')||(t?'0.8':'1');
+if(t&&v!=='1')document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width,initial-scale='+v+',minimum-scale='+v+',maximum-scale='+v+',user-scalable=no,viewport-fit=cover');})();</script>
 <meta name="theme-color" content="#0b0a10">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Performix</title>
@@ -234,6 +237,14 @@
     <div class="seg" id="cardCoverSeg">
       <button type="button" class="seg-btn" data-ccover="1">Met hoes</button>
       <button type="button" class="seg-btn" data-ccover="0">Zonder hoes</button>
+    </div>
+  </div>
+  <div class="set-row">
+    <div><b>Grootte op de tablet</b><small>Maakt alles op het scherm kleiner of groter: cards, knoppen, tekst en speler.</small></div>
+    <div class="seg" id="uiScaleSeg">
+      <button type="button" class="seg-btn" data-uiscale="0.8">Klein</button>
+      <button type="button" class="seg-btn" data-uiscale="0.9">Middel</button>
+      <button type="button" class="seg-btn" data-uiscale="1">Groot</button>
     </div>
   </div>
   <h3 class="set-h">Songtekst</h3>
