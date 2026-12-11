@@ -209,8 +209,6 @@ function render() {
   if (state.view === 'setlist') return renderSetlist();
   if (!state.songs.length) { m.innerHTML = emptyHTML(); state.visible = []; return; }
   let html = '';
-  const recent = state.songs.filter(s => s.lastPlayed).sort((a, b) => b.lastPlayed - a.lastPlayed).slice(0, 6);
-  if (recent.length) html += `<section class="recent"><h2 class="sec-title">Laatst gespeeld</h2><div class="tiles">${recent.map(tileHTML).join('')}</div></section>`;
   html += filterBarHTML() + `<section><div class="sec-head"><h2 id="resTitle"></h2><span class="muted" id="resCount"></span></div><div id="results"></div></section>`;
   m.innerHTML = html;
   const q = $('#q');
