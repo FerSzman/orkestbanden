@@ -1742,31 +1742,33 @@ document.addEventListener('keydown', e => {
 /* Puntjes-achtergrond in de speler: levendig tijdens het spelen, rustig op pauze */
 (function playerDots() {
   const cv = $('#dots'), ctx = cv.getContext('2d'), S = 9, R = 1.25;
-  let w = 0, h = 0, cols = 0, rows = 0, lv = new Float32Array(0), last = 0, t = 0;
+  let w = 0, h = 0, cols = 0, rows = 0, lv = new Float32Array(0), tg = new Float32Array(0), last = 0, t = 0;
   function size() {
     const dpr = Math.min(2, devicePixelRatio || 1);
     w = cv.clientWidth; h = cv.clientHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(w / S); rows = Math.ceil(h / S); lv = new Float32Array(cols * rows);
+    cols = Math.ceil(w / S); rows = Math.ceil(h / S); lv = new Float32Array(cols * rows); tg = new Float32Array(cols * rows);
   }
   new ResizeObserver(size).observe(cv); size();
   function frame(ts) {
     requestAnimationFrame(frame);
-    if (ts - last < 66 || document.hidden || !cols) return;
+    if (ts - last < 80 || document.hidden || !cols) return;
     last = ts;
     const playing = !audio.paused;
-    t += playing ? 0.08 : 0.012;
-    const decay = playing ? 0.8 : 0.9;
-    for (let i = 0; i < lv.length; i++) lv[i] *= decay;
-    const n = playing ? Math.round(cols * 0.35) : 3;
+    t += playing ? 0.012 : 0.004;                       // trage golfbeweging
+    for (let i = 0; i < lv.length; i++) {               // zacht aan- en uitgloeien
+      tg[i] *= playing ? 0.975 : 0.985;
+      lv[i] += (tg[i] - lv[i]) * 0.08;
+    }
+    const n = playing ? Math.max(1, Math.round(cols * 0.03)) : (Math.random() < 0.25 ? 1 : 0);
     for (let k = 0; k < n; k++) {
       const c = Math.floor(Math.random() * cols);
-      const env = playing ? 0.35 + 0.65 * Math.abs(Math.sin(c * 0.08 + t * 1.7) * Math.sin(c * 0.021 - t * 0.6)) : 0.5;
+      const env = playing ? 0.3 + 0.7 * Math.abs(Math.sin(c * 0.06 + t) * Math.sin(c * 0.017 - t * 0.5)) : 0.6;
       if (Math.random() > env) continue;
       const r = Math.floor(Math.random() * rows), i = r * cols + c;
-      lv[i] = Math.min(1, lv[i] + 0.55 + Math.random() * 0.45);
-      if (playing && Math.random() < 0.6) { const j = i + (Math.random() < 0.5 ? 1 : cols); if (j < lv.length) lv[j] = Math.max(lv[j], 0.45 + Math.random() * 0.3); }
+      tg[i] = Math.min(1, 0.6 + Math.random() * 0.4);
+      if (playing && Math.random() < 0.5) { const j = i + (Math.random() < 0.5 ? 1 : cols); if (j < lv.length) tg[j] = Math.max(tg[j], 0.4 + Math.random() * 0.3); }
     }
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = 'rgba(255,255,255,0.045)';
